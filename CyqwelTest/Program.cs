@@ -13,6 +13,15 @@ internal class Program
 {
     static void Main(string[] args)
     {
+        VisitorTest visitorTest = new VisitorTest();
+        visitorTest.Test1();
+        visitorTest.Test2();
+        visitorTest.TestRewrite();
+        visitorTest.TestRewrite2();
+        visitorTest.Test3();
+        visitorTest.Test4();
+
+
         ParseSqlite();
 
         GetSupportedDialects();
