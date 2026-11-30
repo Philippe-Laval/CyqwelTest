@@ -13,6 +13,31 @@ internal class Program
 {
     static void Main(string[] args)
     {
+        GenerationTest generationTest = new GenerationTest();
+        generationTest.Test1();
+        generationTest.Test2();
+        generationTest.Test3();
+        generationTest.Test4();
+        generationTest.Test5();
+
+
+
+        string sql1 = "SELECT AVG(Age) AS average_age, MIN(Age) AS minimum_age, MAX(Age) AS maximum_age FROM singer WHERE Country = 'France';";
+        string output1 = PrettyFormatter.FormatOnMultipleLines(sql1, SqlDialects.Sqlite);
+        string output2 = PrettyFormatter.FormatOnSingleLine(output1, SqlDialects.Sqlite);
+        Console.WriteLine("Formatted SQL (Multiple Lines):");
+        Console.WriteLine(output1);
+        Console.WriteLine("Formatted SQL (Single Line):");
+        Console.WriteLine(output2);
+
+
+
+        SqlValidatorTest sqlValidatorTest = new SqlValidatorTest();
+        sqlValidatorTest.Test1();
+        sqlValidatorTest.Test2();
+        sqlValidatorTest.Test3();
+        sqlValidatorTest.Test4();
+
         VisitorTest visitorTest = new VisitorTest();
         visitorTest.Test1();
         visitorTest.Test2();
