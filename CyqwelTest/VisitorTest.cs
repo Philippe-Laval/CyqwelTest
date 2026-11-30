@@ -2,6 +2,7 @@
 using Cyqwel.Ast;
 using Cyqwel.Dialects;
 using Cyqwel.Generation;
+using Cyqwel.Library.Rewriters;
 using Cyqwel.Visitors;
 using CyqwelTest.Rewriters;
 using CyqwelTest.Visitors;

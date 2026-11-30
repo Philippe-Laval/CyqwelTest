@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Cyqwel.Library\Cyqwel.Library.csproj" />
     <ProjectReference Include="..\SqlMcp.Library\SqlMcp.Library.csproj" />
   </ItemGroup>
 

@@ -1,7 +1,7 @@
 ﻿using Cyqwel.Ast;
 using Cyqwel.Visitors;
 
-namespace CyqwelTest.Rewriters
+namespace Cyqwel.Library.Rewriters
 {
     public sealed class RemoveAliasInSelectItemRewriter : SqlRewriter
     {
