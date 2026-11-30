@@ -13,6 +13,8 @@ internal class Program
 {
     static void Main(string[] args)
     {
+        ParseSqlite();
+
         GetSupportedDialects();
 
         MegaBuilder megaBuilder = new MegaBuilder();
@@ -39,6 +41,41 @@ internal class Program
             .ToList();
 
         list.ForEach(name => Console.WriteLine(name));
+    }
+
+
+    private static void ParseSqlite()
+    {
+        var document1 = SqlDialects.Sqlite.Parse(
+            "SELECT COUNT(*) AS total_singers FROM singer;");
+
+        foreach (var table in document1.GetTableNames())
+        {
+            Console.WriteLine(table);
+        }
+
+        foreach (var column in document1.GetColumnNames())
+        {
+            Console.WriteLine(column);
+        }
+
+        Console.WriteLine(document1.ToString());
+
+        var document2 = SqlDialects.Sqlite.Parse(
+          "SELECT AVG(Age) AS average_age, MIN(Age) AS minimum_age, MAX(Age) AS maximum_age FROM singer WHERE Country = 'France';");
+
+        foreach (var table in document2.GetTableNames())
+        {
+            Console.WriteLine(table);
+        }
+
+        foreach (var column in document2.GetColumnNames())
+        {
+            Console.WriteLine(column);
+        }
+
+        Console.WriteLine(document2.ToString());
+
     }
 
     private static void ParseSql()
