@@ -1,4 +1,5 @@
 using Cyqwel.Ast;
+using Cyqwel.Dialects;
 using Cyqwel.Visitors;
 
 namespace Cyqwel.Library.Rewriters
@@ -9,6 +10,14 @@ namespace Cyqwel.Library.Rewriters
     /// </summary>
     public sealed class RemoveRedundantDistinctRewriter : SqlRewriter
     {
+        private readonly SqlKey _key;
+
+        /// <param name="dialect">Dialect used to generate the SQL keys (SQLite when null).</param>
+        public RemoveRedundantDistinctRewriter(SqlDialect? dialect = null)
+        {
+            _key = new SqlKey(dialect);
+        }
+
         protected override SqlNode VisitSelect(SelectStatement node)
         {
             var visited = (SelectStatement)base.VisitSelect(node);
@@ -18,12 +27,12 @@ namespace Cyqwel.Library.Rewriters
             {
                 return visited;
             }
-            
-            // Remove DISTINCT if all projections are grouped expressions
-            var groups = visited.GroupBy.Select(SqlKey.Of).ToHashSet(StringComparer.Ordinal);
-            bool allGrouped = visited.Projections.All(p => groups.Contains(SqlKey.Of(p.Expression)));
 
-            //
+            // Remove DISTINCT if all projections are grouped expressions
+            var groups = visited.GroupBy.Select(_key.Of).ToHashSet(StringComparer.Ordinal);
+            bool allGrouped = visited.Projections.All(p => groups.Contains(_key.Of(p.Expression)));
+
+            // Return a new SelectStatement with DISTINCT removed if all projections are grouped expressions, otherwise return the visited node unchanged
             return allGrouped ?
                 // Remove DISTINCT if all projections are grouped expressions
                 visited with { IsDistinct = false } 

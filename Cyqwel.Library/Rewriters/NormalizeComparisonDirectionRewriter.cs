@@ -11,7 +11,13 @@ namespace Cyqwel.Library.Rewriters
     /// </summary>
     public sealed class NormalizeComparisonDirectionRewriter : SqlRewriter
     {
-        private static readonly SqlGenerationOptions Options = new() { PrettyPrint = false };
+        private readonly SqlKey _key;
+
+        /// <param name="dialect">Dialect used to generate the SQL sort keys (SQLite when null).</param>
+        public NormalizeComparisonDirectionRewriter(SqlDialect? dialect = null)
+        {
+            _key = new SqlKey(dialect);
+        }
 
         protected override SqlNode VisitBinary(BinaryExpression node)
         {
@@ -44,8 +50,8 @@ namespace Cyqwel.Library.Rewriters
                 && visited.Operator is BinaryOperator.Equal or BinaryOperator.NotEqual)
             {
                 swap = string.CompareOrdinal(
-                    visited.Left.ToSql(SqlDialects.Sqlite, Options),
-                    visited.Right.ToSql(SqlDialects.Sqlite, Options)) > 0;
+                    _key.Of(visited.Left),
+                    _key.Of(visited.Right)) > 0;
             }
             
             // Swap the operands if needed

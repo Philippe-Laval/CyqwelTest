@@ -1,4 +1,5 @@
 using Cyqwel.Ast;
+using Cyqwel.Dialects;
 using Cyqwel.Visitors;
 
 namespace Cyqwel.Library.Rewriters
@@ -25,9 +26,10 @@ namespace Cyqwel.Library.Rewriters
         /// <param name="qualifyColumns">When <see langword="true"/> (default), columns are qualified with their table names using <see cref="QualifyColumnsRewriter"/>.</param>
         /// <param name="normalizeStringQuotes">When <see langword="true"/> (default), string literals are lowercased with <see cref="NormalizeStringQuotesRewriter"/>.</param>
         /// <param name="sortProjections">When <see langword="true"/> (default), the SELECT columns are sorted with <see cref="SortProjectionsRewriter"/>.</param>
+        /// <param name="dialect">Dialect used by the rewriters that generate SQL sort keys (SQLite when null).</param>
         /// <returns>A <see cref="NormalizationPipeline"/> configured to lowercase identifiers, remove table and select-item
         /// aliases, remove default order directions, normalize comparison direction, and sort commutative operands.</returns>
-        public static NormalizationPipeline Default(bool qualifyColumns = true, bool normalizeStringQuotes = true, bool sortProjections = true) => new([
+        public static NormalizationPipeline Default(bool qualifyColumns = true, bool normalizeStringQuotes = true, bool sortProjections = true, SqlDialect? dialect = null) => new([
             // 1. Case and aliases
             new LowercaseIdentifiersRewriter(),
             new RemoveTableAliasRewriter(),
@@ -45,17 +47,17 @@ namespace Cyqwel.Library.Rewriters
             // 3. Expressions
             new NormalizeNotRewriter(),
             new BetweenToRangeRewriter(),
-            new NormalizeComparisonDirectionRewriter(),
+            new NormalizeComparisonDirectionRewriter(dialect),
             // 4. Flattening
             new FlattenAndOrRewriter(),
             // 5. Operand sorting
-            new SortCommutativeOperandsRewriter(),
+            new SortCommutativeOperandsRewriter(dialect),
             // 6. Structure
             // Sorting the SELECT columns is optional, disable it if column order matters to you
-            .. (sortProjections ? new SqlRewriter[] { new SortProjectionsRewriter() } : []),
-            new SortGroupByRewriter(),
+            .. (sortProjections ? new SqlRewriter[] { new SortProjectionsRewriter(dialect) } : []),
+            new SortGroupByRewriter(dialect),
             new RemoveDefaultOrderDirectionRewriter(),
-            new RemoveRedundantDistinctRewriter(),
+            new RemoveRedundantDistinctRewriter(dialect),
             new NormalizeJoinRewriter(),
             new RemoveLimitOffsetZeroRewriter()]);
 

@@ -10,7 +10,13 @@ namespace Cyqwel.Library.Rewriters
     /// </summary>
     public sealed class SortCommutativeOperandsRewriter : SqlRewriter
     {
-        private static readonly SqlGenerationOptions Options = new() { PrettyPrint = false };
+        private readonly SqlKey _key;
+
+        /// <param name="dialect">Dialect used to generate the SQL sort keys (SQLite when null).</param>
+        public SortCommutativeOperandsRewriter(SqlDialect? dialect = null)
+        {
+            _key = new SqlKey(dialect);
+        }
 
         protected override SqlNode VisitBinary(BinaryExpression node)
         {
@@ -27,7 +33,7 @@ namespace Cyqwel.Library.Rewriters
 
             // Sort operands by their SQL representation
             var sorted = operands
-                .OrderBy(o => o.ToSql(SqlDialects.Sqlite, Options), StringComparer.Ordinal)
+                .OrderBy(o => _key.Of(o), StringComparer.Ordinal)
                 .ToList();
 
             // Rebuild the binary expression tree from the sorted operands
