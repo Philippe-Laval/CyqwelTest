@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="../cyqwel/src/Cyqwel/Cyqwel.csproj" />
+  <Project Path="../cyqwel/tests/Cyqwel.Tests/Cyqwel.Tests.csproj" />
+  <Project Path="../cyqwel/tools/Cyqwel.TSqlCompatibility/Cyqwel.TSqlCompatibility.csproj" />
   <Project Path="Cyqwel.Library.Tests/Cyqwel.Library.Tests.csproj" Id="a31c72aa-7c87-41cd-8c0d-b796209a52dc" />
   <Project Path="Cyqwel.Library/Cyqwel.Library.csproj" Id="637c7537-4e66-4ae7-8429-1d35dcc9c825" />
   <Project Path="CyqwelTest/CyqwelTest.csproj" />
