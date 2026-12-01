@@ -22,6 +22,7 @@ namespace Cyqwel.Library.Rewriters
 
             var leftNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             CollectNames(join.Left, leftNames);
+            
             var rightNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             CollectNames(rightTable, rightNames);
 
@@ -74,6 +75,14 @@ namespace Cyqwel.Library.Rewriters
             return (left.Contains(qa) && right.Contains(qb)) || (left.Contains(qb) && right.Contains(qa));
         }
 
+        /// <summary>
+        /// Collects table identifiers from a table source into the provided set.   
+        /// </summary>
+        /// <remarks>For named tables, adds the alias when present; otherwise adds the last part of the
+        /// table name. For derived tables, adds the alias when present. For joins, traverses both sides
+        /// recursively.</remarks>
+        /// <param name="source">The table source to inspect.</param>
+        /// <param name="names">The set that receives collected table names or aliases.</param>
         private static void CollectNames(TableSource source, HashSet<string> names)
         {
             switch (source)
@@ -91,6 +100,13 @@ namespace Cyqwel.Library.Rewriters
             }
         }
 
+        /// <summary>
+        /// Recursively flattens a SQL expression tree into individual conjunctive terms.
+        /// </summary>
+        /// <remarks>Traverses both branches when the expression is a logical AND; otherwise adds the
+        /// expression as a single conjunct.</remarks>
+        /// <param name="expression">Expression to decompose.</param>
+        /// <param name="conjuncts">Collection that receives each extracted conjunct.</param>
         private static void Split(SqlExpression expression, List<SqlExpression> conjuncts)
         {
             if (expression is BinaryExpression { Operator: BinaryOperator.And } and)
@@ -104,6 +120,12 @@ namespace Cyqwel.Library.Rewriters
             }
         }
 
+        /// <summary>
+        /// Combines a sequence of SQL expressions into a single expression using logical AND operations.
+        /// </summary>
+        /// <remarks>Requires at least one operand.</remarks>
+        /// <param name="operands">The SQL expressions to combine.</param>
+        /// <returns>A SQL expression representing the left-associative logical AND of all operands.</returns>
         private static SqlExpression And(List<SqlExpression> operands)
         {
             SqlExpression result = operands[0];
