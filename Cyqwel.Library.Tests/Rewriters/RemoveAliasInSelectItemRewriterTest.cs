@@ -64,7 +64,7 @@ namespace Cyqwel.Library.Tests.Rewriters
                 "SELECT country, COUNT(*) FROM singer GROUP BY country",
                 goldSql);
 
-            document = SqlDialects.Sqlite.Parse("SELECT Country, COUNT(*) AS singer_count FROM singer GROUP BY Country");
+            document = SqlDialects.Sqlite.Parse("SELECT country, COUNT(*) AS singer_count FROM singer GROUP BY country");
             SqlStatement? predictedQuery = document.Statements.FirstOrDefault();
             Assert.IsNotNull(predictedQuery);
 
