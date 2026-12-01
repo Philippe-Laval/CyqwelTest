@@ -29,7 +29,12 @@ namespace Cyqwel.Library.Rewriters
         /// <param name="dialect">Dialect used by the rewriters that generate SQL sort keys (SQLite when null).</param>
         /// <returns>A <see cref="NormalizationPipeline"/> configured to lowercase identifiers, remove table and select-item
         /// aliases, remove default order directions, normalize comparison direction, and sort commutative operands.</returns>
-        public static NormalizationPipeline Default(bool qualifyColumns = true, bool normalizeStringQuotes = true, bool sortProjections = true, SqlDialect? dialect = null) => new([
+        public static NormalizationPipeline Default(bool qualifyColumns = true,
+            bool normalizeStringQuotes = true,
+            bool sortProjections = true,
+            SqlDialect? dialect = null)
+        {
+            return new([
             // 1. Case and aliases
             new LowercaseIdentifiersRewriter(),
             new RemoveTableAliasRewriter(),
@@ -60,6 +65,7 @@ namespace Cyqwel.Library.Rewriters
             new RemoveRedundantDistinctRewriter(dialect),
             new NormalizeJoinRewriter(),
             new RemoveLimitOffsetZeroRewriter()]);
+        }
 
         /// <summary>
         /// Applies the configured SQL node rewriters in order to the specified node.
