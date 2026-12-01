@@ -32,10 +32,9 @@ namespace Cyqwel.Library.Tests
 
             var goldSql = goldQuery.ToSql(SqlDialects.Sqlite, _options);
 
-            Assert.AreEqual(
-                "SELECT COUNT(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015",
-                goldSql);
+            Assert.AreEqual("SELECT COUNT(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015", goldSql);
 
+            // Build query using fluent buider (see Sql.cs)
             var query = Sql.Select(Sql.CountStar())
            .From("concert")
            .Where(Sql.Col("YEAR").EqualTo(Sql.Lit(2014))
@@ -45,24 +44,37 @@ namespace Cyqwel.Library.Tests
            .Build();
 
             var sql = query.ToSql(SqlDialects.Sqlite, _options);
-            Assert.AreEqual(
-               "SELECT COUNT(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015",
-               sql);
+            Assert.AreEqual("SELECT COUNT(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015", sql);
 
+            // Build query using AST directly
 
             //IReadOnlyList<SqlExpression> args = new List<SqlExpression> { new StarExpression([new SqlIdentifier("*")]) };
             IReadOnlyList<SqlExpression> args = new List<SqlExpression> { new StarExpression() };
             var s0 = new FunctionCallExpression(new SqlIdentifier("COUNT"), args);
             var s1 = new ColumnExpression("YEAR").EqualTo(new LiteralExpression(2014));
             var s2 = new ColumnExpression("YEAR").EqualTo(new LiteralExpression(2015));
-            var binaryExpression = new BinaryExpression(s1, BinaryOperator.Or, s2);
+            var whereExpression = new BinaryExpression(s1, BinaryOperator.Or, s2);
 
-            query = Sql.Select(s0)
-          .From("concert")
-          .Where(binaryExpression)
-          .Build();
+            var selectItem = new SelectItem(s0);
+            var projections = new List<SelectItem> { selectItem };
+            var from = new NamedTable("concert", null);
 
-            sql = query.ToSql(SqlDialects.Sqlite, _options);
+            SelectStatement selectStatement = new SelectStatement(
+                projections,
+                from,
+                whereExpression
+            );
+
+            // Marche aussi
+            //  query = Sql.Select(s0)
+            //.From("concert")
+            //.Where(whereExpression)
+            //.Build();
+            //
+            // sql = query.ToSql(SqlDialects.Sqlite, _options);
+
+            sql = selectStatement.ToSql(SqlDialects.Sqlite, _options);
+            Assert.AreEqual("SELECT COUNT(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015", sql);
         }
 
     }
