@@ -1,0 +1,118 @@
+using Cyqwel.Ast;
+using Cyqwel.Visitors;
+
+namespace Cyqwel.Library.Rewriters
+{
+    /// <summary>
+    /// Turns "FROM a, b WHERE a.x = b.x" into "FROM a JOIN b ON a.x = b.x". The equalities between a column of
+    /// each side are moved from the WHERE clause to the ON condition.
+    /// </summary>
+    public sealed class NormalizeJoinRewriter : SqlRewriter
+    {
+        protected override SqlNode VisitSelect(SelectStatement node)
+        {
+            var visited = (SelectStatement)base.VisitSelect(node);
+
+            if (visited.From is not JoinTable { Syntax: JoinSyntax.Comma, Kind: JoinKind.Inner or JoinKind.Cross, Condition: null } join
+                || join.Right is not NamedTable rightTable
+                || visited.Where == null)
+            {
+                return visited;
+            }
+
+            var leftNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            CollectNames(join.Left, leftNames);
+            var rightNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            CollectNames(rightTable, rightNames);
+
+            var conjuncts = new List<SqlExpression>();
+            Split(visited.Where, conjuncts);
+
+            var onConditions = new List<SqlExpression>();
+            var remaining = new List<SqlExpression>();
+            foreach (var conjunct in conjuncts)
+            {
+                if (IsJoinCondition(conjunct, leftNames, rightNames))
+                {
+                    onConditions.Add(conjunct);
+                }
+                else
+                {
+                    remaining.Add(conjunct);
+                }
+            }
+
+            if (onConditions.Count == 0)
+            {
+                return visited;
+            }
+
+            var newJoin = join with
+            {
+                Syntax = JoinSyntax.Explicit,
+                Kind = JoinKind.Inner,
+                Condition = And(onConditions)
+            };
+
+            return visited with { From = newJoin, Where = remaining.Count == 0 ? null : And(remaining) };
+        }
+
+        private static bool IsJoinCondition(SqlExpression expression, HashSet<string> left, HashSet<string> right)
+        {
+            if (expression is not BinaryExpression { Operator: BinaryOperator.Equal, Left: ColumnExpression a, Right: ColumnExpression b })
+            {
+                return false;
+            }
+
+            if (a.Parts.Count < 2 || b.Parts.Count < 2)
+            {
+                return false;
+            }
+
+            string qa = a.Parts[^2].Value;
+            string qb = b.Parts[^2].Value;
+            return (left.Contains(qa) && right.Contains(qb)) || (left.Contains(qb) && right.Contains(qa));
+        }
+
+        private static void CollectNames(TableSource source, HashSet<string> names)
+        {
+            switch (source)
+            {
+                case NamedTable table:
+                    names.Add(table.Alias?.Value ?? table.Name.Parts[^1].Value);
+                    break;
+                case DerivedTable { Alias: not null } derived:
+                    names.Add(derived.Alias.Value);
+                    break;
+                case JoinTable join:
+                    CollectNames(join.Left, names);
+                    CollectNames(join.Right, names);
+                    break;
+            }
+        }
+
+        private static void Split(SqlExpression expression, List<SqlExpression> conjuncts)
+        {
+            if (expression is BinaryExpression { Operator: BinaryOperator.And } and)
+            {
+                Split(and.Left, conjuncts);
+                Split(and.Right, conjuncts);
+            }
+            else
+            {
+                conjuncts.Add(expression);
+            }
+        }
+
+        private static SqlExpression And(List<SqlExpression> operands)
+        {
+            SqlExpression result = operands[0];
+            for (int i = 1; i < operands.Count; i++)
+            {
+                result = new BinaryExpression(result, BinaryOperator.And, operands[i]);
+            }
+
+            return result;
+        }
+    }
+}

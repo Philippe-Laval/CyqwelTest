@@ -15,6 +15,8 @@ namespace Cyqwel.Library.Rewriters
         protected override SqlNode VisitBinary(BinaryExpression node)
         {
             var visited = (BinaryExpression)base.VisitBinary(node);
+
+            // Only sort commutative operators
             if (visited.Operator is not (BinaryOperator.And or BinaryOperator.Or))
             {
                 return visited;
@@ -23,10 +25,12 @@ namespace Cyqwel.Library.Rewriters
             var operands = new List<SqlExpression>();
             Flatten(visited, visited.Operator, operands);
 
+            // Sort operands by their SQL representation
             var sorted = operands
                 .OrderBy(o => o.ToSql(SqlDialects.Sqlite, Options), StringComparer.Ordinal)
                 .ToList();
 
+            // Rebuild the binary expression tree from the sorted operands
             SqlExpression result = sorted[0];
             for (int i = 1; i < sorted.Count; i++)
             {
@@ -36,6 +40,15 @@ namespace Cyqwel.Library.Rewriters
             return result;
         }
 
+        /// <summary>
+        /// Flattens a binary SQL expression tree by collecting operands joined by the specified operator into a single
+        /// list.
+        /// </summary>
+        /// <remarks>Recursively traverses nested binary nodes that use the same operator and appends
+        /// other expressions as leaf operands.</remarks>
+        /// <param name="expression">The SQL expression to inspect.</param>
+        /// <param name="op">The binary operator used to determine whether nested expressions should be expanded.</param>
+        /// <param name="operands">The list that receives the collected operands in left-to-right order.</param>
         private static void Flatten(SqlExpression expression, BinaryOperator op, List<SqlExpression> operands)
         {
             if (expression is BinaryExpression binary && binary.Operator == op)

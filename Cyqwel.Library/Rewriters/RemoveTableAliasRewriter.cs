@@ -3,12 +3,17 @@ using Cyqwel.Visitors;
 
 namespace Cyqwel.Library.Rewriters
 {
+    /// <summary>
+    /// Removes table aliases and replaces T1.name with concert.name. 
+    /// If the same table appears multiple times (self-join), its aliases are retained.
+    /// </summary>
     public sealed class RemoveTableAliasRewriter : SqlRewriter
     {
         private readonly Dictionary<string, SqlIdentifier> _aliases = new(StringComparer.OrdinalIgnoreCase);
 
         protected override SqlNode VisitSelect(SelectStatement node)
         {
+            // Collect all table aliases in the current SELECT scope
             var collector = new AliasCollector();
             node.Accept(collector);
 
@@ -34,8 +39,10 @@ namespace Cyqwel.Library.Rewriters
         protected override SqlNode VisitNamedTable(NamedTable node)
         {
             var visited = (NamedTable)base.VisitNamedTable(node);
+
             if (visited.Alias != null && _aliases.ContainsKey(visited.Alias.Value))
             {
+                // Remove the table alias if it was collected earlier
                 return visited with { Alias = null };
             }
 
@@ -44,8 +51,10 @@ namespace Cyqwel.Library.Rewriters
 
         protected override SqlNode VisitColumn(ColumnExpression node)
         {
+            // If the column has a qualifier that matches a collected alias, replace it with the corresponding table name
             if (node.Parts.Count >= 2 && _aliases.TryGetValue(node.Parts[^2].Value, out var table))
             {
+                // Replace the alias with the actual table name
                 var parts = node.Parts.ToList();
                 parts[^2] = table;
                 return node with { Parts = parts };
@@ -54,16 +63,29 @@ namespace Cyqwel.Library.Rewriters
             return base.VisitColumn(node);
         }
 
+        /// <summary>
+        /// Builds a dot-delimited key from the parts of a table name.
+        /// </summary>
+        /// <param name="table">The table whose name parts are combined.</param>
+        /// <returns>A dot-delimited key composed of the table name part values.</returns>
         private static string TableKey(NamedTable table) =>
             string.Join(".", table.Name.Parts.Select(p => p.Value));
 
+
+        /// <summary>
+        /// Collects <see cref="NamedTable"/> nodes encountered while traversing a SQL tree.
+        /// </summary>
+        /// <remarks>Stores each visited table in traversal order in the <c>Tables</c>
+        /// collection.</remarks>
         private sealed class AliasCollector : SqlRewriter
         {
             public List<NamedTable> Tables { get; } = new();
 
             protected override SqlNode VisitNamedTable(NamedTable node)
             {
+                // Store the visited table in the collection for later analysis
                 Tables.Add(node);
+
                 return base.VisitNamedTable(node);
             }
         }

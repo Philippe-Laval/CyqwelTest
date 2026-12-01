@@ -17,6 +17,7 @@ namespace Cyqwel.Library.Rewriters
         {
             var visited = (BinaryExpression)base.VisitBinary(node);
 
+            // Flip the operator if it's a comparison operator, otherwise return the visited node unchanged
             BinaryOperator? flipped = visited.Operator switch
             {
                 BinaryOperator.Equal => BinaryOperator.Equal,
@@ -28,11 +29,13 @@ namespace Cyqwel.Library.Rewriters
                 _ => null
             };
 
+            // If the operator is not a comparison operator, return the visited node unchanged
             if (flipped == null)
             {
                 return visited;
             }
 
+            // Determine if the operands need to be swapped
             bool leftIsLiteral = visited.Left is LiteralExpression;
             bool rightIsLiteral = visited.Right is LiteralExpression;
 
@@ -44,7 +47,8 @@ namespace Cyqwel.Library.Rewriters
                     visited.Left.ToSql(SqlDialects.Sqlite, Options),
                     visited.Right.ToSql(SqlDialects.Sqlite, Options)) > 0;
             }
-
+            
+            // Swap the operands if needed
             return swap
                 ? new BinaryExpression(visited.Right, flipped.Value, visited.Left)
                 : visited;

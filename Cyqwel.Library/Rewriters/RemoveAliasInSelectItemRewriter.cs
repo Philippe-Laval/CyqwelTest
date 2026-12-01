@@ -7,8 +7,8 @@ namespace Cyqwel.Library.Rewriters
     {
         protected override SqlNode VisitSelectItem(SelectItem node)
         {
-            SelectItem baseNode = (SelectItem)base.VisitSelectItem(node);
-            SelectItem newNode = baseNode with { Alias = null };
+            SelectItem visited = (SelectItem)base.VisitSelectItem(node);
+            SelectItem newNode = visited with { Alias = null };
 
             return newNode;
         }

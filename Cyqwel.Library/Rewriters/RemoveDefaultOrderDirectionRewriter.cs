@@ -11,6 +11,8 @@ namespace Cyqwel.Library.Rewriters
         protected override SqlNode VisitOrderByItem(OrderByItem node)
         {
             var visited = (OrderByItem)base.VisitOrderByItem(node);
+
+            // If the direction is ASC, we can remove it since it's the default
             return visited.Direction == OrderDirection.Ascending
                 ? visited with { Direction = OrderDirection.Unspecified }
                 : visited;
