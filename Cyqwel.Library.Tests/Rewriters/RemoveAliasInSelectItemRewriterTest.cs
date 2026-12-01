@@ -94,8 +94,9 @@ namespace Cyqwel.Library.Tests.Rewriters
             SqlStatement? predictedQuery = document.Statements.FirstOrDefault();
             Assert.IsNotNull(predictedQuery);
 
+            Console.WriteLine("Predicted SQL: " + predictedQuery);
             /*
-              Predicted SQL: SelectStatement { Span = SqlTextSpan { Start = -1, Length = 0, IsEmpty = True }, 
+            Predicted SQL: SelectStatement { Span = SqlTextSpan { Start = -1, Length = 0, IsEmpty = True }, 
             QueryOptions = , ResultFormat = , Projections = Cyqwel.Ast.SelectItem[],
             From = NamedTable { Span = SqlTextSpan { Start = -1, Length = 0, IsEmpty = True }, 
             Name = TableName { Span = SqlTextSpan { Start = -1, Length = 0, IsEmpty = True }, 
@@ -106,8 +107,7 @@ namespace Cyqwel.Library.Tests.Rewriters
             GroupBy = , Having = , OrderBy = , Limit = , Offset = , IsDistinct = False, 
             CommonTableExpressions = , Top = , IsTopPercent = False, WithTies = False, 
             IsRecursive = False, Windows = , Qualify = , ConnectBy = , OrderSiblings = False, Into =  }
-             */
-            Console.WriteLine("Predicted SQL: " + predictedQuery);
+            */
 
             var predictedSql = predictedQuery.ToSql(SqlDialects.Sqlite, _options);
             Assert.AreEqual(
