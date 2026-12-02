@@ -9,6 +9,30 @@ namespace Cyqwel.Library.Tests.Rewriters._5_Structure
     public sealed class RemoveRedundantDistinctRewriterTest : BaseRewriterTest
     {
         [TestMethod]
+        public void RemoveRedundantDistinct_GroupBy()
+        {
+            Assert.AreEqual(
+                "SELECT a FROM t GROUP BY a",
+                Rewrite("SELECT DISTINCT a FROM t GROUP BY a", new RemoveRedundantDistinctRewriter()));
+        }
+
+        [TestMethod]
+        public void RemoveRedundantDistinct_Union()
+        {
+            Assert.AreEqual(
+                "SELECT a FROM t UNION SELECT a FROM u",
+                Rewrite("SELECT DISTINCT a FROM t UNION SELECT DISTINCT a FROM u", new RemoveRedundantDistinctRewriter()));
+        }
+
+        [TestMethod]
+        public void RemoveRedundantDistinct_KeepsNeededDistinct()
+        {
+            Assert.AreEqual(
+                "SELECT DISTINCT a FROM t",
+                Rewrite("SELECT DISTINCT a FROM t", new RemoveRedundantDistinctRewriter()));
+        }
+
+        [TestMethod]
         public void Distinct_PrimaryKeyProjected_IsRemoved()
         {
             Assert.AreEqual(
