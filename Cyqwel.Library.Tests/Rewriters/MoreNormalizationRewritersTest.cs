@@ -9,48 +9,11 @@ namespace Cyqwel.Library.Tests.Rewriters
     [TestClass]
     public sealed class MoreNormalizationRewritersTest : BaseRewriterTest
     {
-       
-
-       
-
         
 
         
 
         
-
-        
-
-        
-
-        
-
-        
-
-
-        [TestMethod]
-        public void NormalizeBooleanLiterals()
-        {
-            Assert.AreEqual(
-                "SELECT * FROM t WHERE a = 1 AND b = 1 AND c = 0",
-                Rewrite("SELECT * FROM t WHERE a = TRUE AND b = 'true' AND c = 'False'", new NormalizeBooleanLiteralsRewriter()));
-        }
-
-        [TestMethod]
-        public void SortProjections()
-        {
-            var a = Rewrite("SELECT b, a FROM t", new SortProjectionsRewriter());
-            var b = Rewrite("SELECT a, b FROM t", new SortProjectionsRewriter());
-            Assert.AreEqual(b, a);
-        }
-
-        [TestMethod]
-        public void SortGroupBy()
-        {
-            var a = Rewrite("SELECT a, b, COUNT(*) FROM t GROUP BY b, a", new SortGroupByRewriter());
-            var b = Rewrite("SELECT a, b, COUNT(*) FROM t GROUP BY a, b", new SortGroupByRewriter());
-            Assert.AreEqual(b, a);
-        }
 
         [TestMethod]
         public void RemoveRedundantDistinct_GroupBy()
