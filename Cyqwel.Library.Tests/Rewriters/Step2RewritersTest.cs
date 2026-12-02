@@ -9,42 +9,8 @@ using Cyqwel.Visitors;
 namespace Cyqwel.Library.Tests.Rewriters
 {
     [TestClass]
-    public sealed class Step2RewritersTest
+    public sealed class Step2RewritersTest : BaseRewriterTest
     {
-        private readonly SqlGenerationOptions _options = new()
-        {
-            PrettyPrint = false,
-            UppercaseKeywords = true,
-            FunctionNameCase = FunctionNameCase.Upper
-        };
-
-        private static readonly SchemaResolver Resolver = new(new SqlSchemaCatalog(
-            new SqlTableSchema(
-                "users",
-                [
-                    new("id", "integer", IsPrimaryKey: true),
-                    new("name", "varchar", IsNullable: true),
-                    new("age", "integer", IsNullable: false),
-                ],
-                PrimaryKey: ["id"],
-                Schema: "dbo"),
-            new SqlTableSchema(
-                "orders",
-                [
-                    new("order_id", "integer", IsPrimaryKey: true),
-                    new("user_id", "integer", IsNullable: false, References: new SqlColumnReference("users", "id")),
-                    new("created", "date"),
-                ],
-                PrimaryKey: ["order_id"])));
-
-        private string Rewrite(string sql, SqlRewriter rewriter)
-        {
-            var document = SqlDialects.Sqlite.Parse(sql);
-            SqlStatement? statement = document.Statements.FirstOrDefault();
-            Assert.IsNotNull(statement);
-            return statement.Accept(rewriter).ToSql(SqlDialects.Sqlite, _options);
-        }
-
         [TestMethod]
         public void InList_SortedAndDeduplicated()
         {

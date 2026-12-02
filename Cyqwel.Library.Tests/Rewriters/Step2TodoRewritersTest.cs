@@ -9,31 +9,31 @@ using Cyqwel.Visitors;
 namespace Cyqwel.Library.Tests.Rewriters
 {
     [TestClass]
-    public sealed class Step2TodoRewritersTest
+    public sealed class Step2TodoRewritersTest : BaseRewriterTest
     {
-        private readonly SqlGenerationOptions _options = new()
-        {
-            PrettyPrint = false,
-            UppercaseKeywords = true,
-            FunctionNameCase = FunctionNameCase.Upper
-        };
+        //private readonly SqlGenerationOptions _options = new()
+        //{
+        //    PrettyPrint = false,
+        //    UppercaseKeywords = true,
+        //    FunctionNameCase = FunctionNameCase.Upper
+        //};
 
-        private static readonly SchemaResolver Resolver = new(new SqlSchemaCatalog(
-            new SqlTableSchema(
-                "users",
-                [
-                    new("id", "integer", IsPrimaryKey: true),
-                    new("name", "varchar", IsNullable: true),
-                    new("age", "integer", IsNullable: false),
-                ],
-                PrimaryKey: ["id"])));
+        //private static readonly SchemaResolver Resolver = new(new SqlSchemaCatalog(
+        //    new SqlTableSchema(
+        //        "users",
+        //        [
+        //            new("id", "integer", IsPrimaryKey: true),
+        //            new("name", "varchar", IsNullable: true),
+        //            new("age", "integer", IsNullable: false),
+        //        ],
+        //        PrimaryKey: ["id"])));
 
-        private string Rewrite(string sql, SqlRewriter rewriter, SqlDialect? dialect = null)
-        {
-            dialect ??= SqlDialects.Sqlite;
-            var statement = dialect.Parse(sql).Statements.First();
-            return statement.Accept(rewriter).ToSql(dialect, _options);
-        }
+        //private string Rewrite(string sql, SqlRewriter rewriter, SqlDialect? dialect = null)
+        //{
+        //    dialect ??= SqlDialects.Sqlite;
+        //    var statement = dialect.Parse(sql).Statements.First();
+        //    return statement.Accept(rewriter).ToSql(dialect, _options);
+        //}
 
         [TestMethod]
         public void Like_WithoutWildcard_BecomesEquality()
