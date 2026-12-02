@@ -1,4 +1,5 @@
 using Cyqwel.Ast;
+using Cyqwel.Library.Schema;
 using Cyqwel.Visitors;
 
 namespace Cyqwel.Library.Rewriters
@@ -6,9 +7,17 @@ namespace Cyqwel.Library.Rewriters
     /// <summary>
     /// Removes table aliases and replaces T1.name with concert.name. 
     /// If the same table appears multiple times (self-join), its aliases are retained.
+    /// When a <see cref="SchemaResolver"/> is provided, the replaced qualifier uses the canonical spelling of the table name.
     /// </summary>
     public sealed class RemoveTableAliasRewriter : SqlRewriter
     {
+        private readonly SchemaResolver? _resolver;
+
+        public RemoveTableAliasRewriter(SchemaResolver? resolver = null)
+        {
+            _resolver = resolver;
+        }
+
         private readonly Dictionary<string, SqlIdentifier> _aliases = new(StringComparer.OrdinalIgnoreCase);
 
         protected override SqlNode VisitSelect(SelectStatement node)
@@ -29,7 +38,14 @@ namespace Cyqwel.Library.Rewriters
                 int count = collector.Tables.Count(t => TableKey(t).Equals(TableKey(table), StringComparison.OrdinalIgnoreCase));
                 if (count == 1)
                 {
-                    _aliases[table.Alias.Value] = table.Name.Parts[^1];
+                    var name = table.Name.Parts[^1];
+                    var catalogTable = _resolver?.FindTable(name.Value);
+                    if (catalogTable is not null && string.Equals(catalogTable.Name, name.Value, StringComparison.OrdinalIgnoreCase))
+                    {
+                        name = name with { Value = catalogTable.Name };
+                    }
+
+                    _aliases[table.Alias.Value] = name;
                 }
             }
 

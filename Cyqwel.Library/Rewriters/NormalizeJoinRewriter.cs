@@ -1,4 +1,5 @@
 using Cyqwel.Ast;
+using Cyqwel.Library.Schema;
 using Cyqwel.Visitors;
 
 namespace Cyqwel.Library.Rewriters
@@ -6,9 +7,18 @@ namespace Cyqwel.Library.Rewriters
     /// <summary>
     /// Turns "FROM a, b WHERE a.x = b.x" into "FROM a JOIN b ON a.x = b.x". The equalities between a column of
     /// each side are moved from the WHERE clause to the ON condition.
+    /// When a <see cref="SchemaResolver"/> is provided, each equality that matches a foreign key is ordered
+    /// with the child column first and the parent (referenced) column second.
     /// </summary>
     public sealed class NormalizeJoinRewriter : SqlRewriter
     {
+        private readonly SchemaResolver? _resolver;
+
+        public NormalizeJoinRewriter(SchemaResolver? resolver = null)
+        {
+            _resolver = resolver;
+        }
+
         protected override SqlNode VisitSelect(SelectStatement node)
         {
             var visited = (SelectStatement)base.VisitSelect(node);
@@ -48,6 +58,15 @@ namespace Cyqwel.Library.Rewriters
                 return visited;
             }
 
+            if (_resolver is not null)
+            {
+                var scope = SelectScope.From(visited.From, _resolver);
+                for (int i = 0; i < onConditions.Count; i++)
+                {
+                    onConditions[i] = OrientByForeignKey(onConditions[i], scope);
+                }
+            }
+
             var newJoin = join with
             {
                 Syntax = JoinSyntax.Explicit,
@@ -56,6 +75,48 @@ namespace Cyqwel.Library.Rewriters
             };
 
             return visited with { From = newJoin, Where = remaining.Count == 0 ? null : And(remaining) };
+        }
+
+        private BinaryExpression OrientByForeignKey(SqlExpression condition, SelectScope scope)
+        {
+            var equality = (BinaryExpression)condition;
+            var a = (ColumnExpression)equality.Left;
+            var b = (ColumnExpression)equality.Right;
+            var resolvedA = scope.Resolve(a);
+            var resolvedB = scope.Resolve(b);
+            if (resolvedA is null || resolvedB is null)
+            {
+                return equality;
+            }
+
+            if (IsChildToParent(resolvedA, resolvedB))
+            {
+                return equality;
+            }
+
+            return IsChildToParent(resolvedB, resolvedA)
+                ? new BinaryExpression(b, BinaryOperator.Equal, a)
+                : equality;
+        }
+
+        private bool IsChildToParent(SelectScope.ResolvedColumn child, SelectScope.ResolvedColumn parent)
+        {
+            var foreignKey = _resolver!.FindForeignKey(child.Table, parent.Table);
+            if (foreignKey is null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < foreignKey.Columns.Count && i < foreignKey.References.Columns.Count; i++)
+            {
+                if (string.Equals(foreignKey.Columns[i], child.Column.Name, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(foreignKey.References.Columns[i], parent.Column.Name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool IsJoinCondition(SqlExpression expression, HashSet<string> left, HashSet<string> right)

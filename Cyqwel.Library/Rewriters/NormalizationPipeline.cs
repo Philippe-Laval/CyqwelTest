@@ -39,8 +39,8 @@ namespace Cyqwel.Library.Rewriters
         {
             return new([
             // 1. Case and aliases
-            new LowercaseIdentifiersRewriter(),
-            new RemoveTableAliasRewriter(),
+            new LowercaseIdentifiersRewriter(schema),
+            new RemoveTableAliasRewriter(schema),
             // I chose QualifyColumnsRewriter over UnqualifyColumnsRewriter,
             // since the document asks to select only one of them.
             // If you'd rather remove the table prefixes, just swap the two
@@ -62,11 +62,11 @@ namespace Cyqwel.Library.Rewriters
             new SortCommutativeOperandsRewriter(dialect),
             // 6. Structure
             // Sorting the SELECT columns is optional, disable it if column order matters to you
-            .. (sortProjections ? new SqlRewriter[] { new SortProjectionsRewriter(dialect) } : []),
+            .. (sortProjections ? new SqlRewriter[] { new SortProjectionsRewriter(dialect, schema) } : []),
             new SortGroupByRewriter(dialect),
             new RemoveDefaultOrderDirectionRewriter(),
             new RemoveRedundantDistinctRewriter(dialect, schema),
-            new NormalizeJoinRewriter(),
+            new NormalizeJoinRewriter(schema),
             new RemoveLimitOffsetZeroRewriter()]);
         }
 
