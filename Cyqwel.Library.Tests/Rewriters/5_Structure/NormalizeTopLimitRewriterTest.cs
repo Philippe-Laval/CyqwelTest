@@ -19,5 +19,12 @@ namespace Cyqwel.Library.Tests.Rewriters._5_Structure
             Assert.IsNotNull(result.Limit);
         }
 
+        [TestMethod]
+        public void TopLimit_FetchFirst_IsParsedAsLimit()
+        {
+            Assert.AreEqual(
+                Rewrite("SELECT a FROM t LIMIT 5", new NormalizeTopLimitRewriter()),
+                Rewrite("SELECT a FROM t FETCH FIRST 5 ROWS ONLY", new NormalizeTopLimitRewriter(), SqlDialects.PostgreSql));
+        }
     }
 }

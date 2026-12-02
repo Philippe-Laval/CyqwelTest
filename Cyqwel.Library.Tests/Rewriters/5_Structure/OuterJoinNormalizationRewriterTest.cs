@@ -9,6 +9,14 @@ namespace Cyqwel.Library.Tests.Rewriters._5_Structure
     public sealed class OuterJoinNormalizationRewriterTest : BaseRewriterTest
     {
         [TestMethod]
+        public void OuterJoin_LeftOuterJoin_IsLeftJoin()
+        {
+            Assert.AreEqual(
+                Rewrite("SELECT a.x FROM a LEFT JOIN b ON a.x = b.x", new OuterJoinNormalizationRewriter()),
+                Rewrite("SELECT a.x FROM a LEFT OUTER JOIN b ON a.x = b.x", new OuterJoinNormalizationRewriter()));
+        }
+
+        [TestMethod]
         public void OuterJoin_RightBecomesLeft()
         {
             Assert.AreEqual("SELECT a.x FROM b LEFT JOIN a ON a.x = b.x",
