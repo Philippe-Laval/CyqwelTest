@@ -59,3 +59,38 @@ Idées complémentaires à `Rewriters.md` pour normaliser des requêtes SQL et f
 | `NormalizeNumericLiteralRewriter` | `1.00` devient `1`, `1.50` devient `1.5`. | Aucun |
 | `ConstantFoldingRewriter` | Évalue l'arithmétique et les comparaisons constantes, simplifie `AND TRUE` et `OR FALSE`, retire `WHERE TRUE`. | `col = col` devient vrai si la colonne est NOT NULL. |
 | `OuterJoinNormalizationRewriter` | `RIGHT JOIN` devient `LEFT JOIN` par échange des tables. | `LEFT JOIN` devient `INNER JOIN` si la clé étrangère est NOT NULL et que la colonne parente est unique. |
+
+## TODO
+
+Rewriters non implémentés :
+
+### Expressions
+- [ ] `NormalizeLikeRewriter`
+- [ ] `NormalizeCastRewriter`
+- [ ] `NormalizeCaseRewriter`
+- [ ] `NormalizeNegationRewriter`
+
+### Littéraux
+- [ ] `ParameterizeLiteralsRewriter`
+- [ ] `NormalizeIdentifierQuotingRewriter`
+
+### Structure
+- [ ] `NormalizeSetOperationsRewriter`
+- [ ] `SortJoinsRewriter`
+- [ ] `CteInliningRewriter`
+- [ ] `DerivedTableFlatteningRewriter`
+- [ ] `NormalizeStarRewriter`
+- [ ] `NormalizeGroupByOrdinalRewriter`
+- [ ] `RemoveRedundantGroupByRewriter`
+- [ ] `HavingToWhereRewriter`
+- [ ] `NormalizeExistsRewriter`
+- [ ] `RemoveTrailingSemicolonAndCommentsRewriter`
+
+### Pipeline et comparaison
+- [ ] `FixedPointRewriter`
+- [ ] Niveaux de normalisation (`Syntactic`, `Semantic`, `Structural`)
+- [ ] Hash canonique de l'AST
+
+### Écarts sur les rewriters implémentés
+- [ ] `NormalizeTopLimitRewriter` : gérer `FETCH FIRST n ROWS ONLY`.
+- [ ] `OuterJoinNormalizationRewriter` : gérer `LEFT OUTER JOIN` → `LEFT JOIN`.
