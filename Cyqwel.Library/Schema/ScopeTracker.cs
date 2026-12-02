@@ -17,6 +17,9 @@ namespace Cyqwel.Library.Schema
         // One scope per SELECT being visited; the top of the stack is the innermost SELECT.
         private readonly Stack<SelectScope> _scopes = new();
 
+        // Parallel to _scopes: true when the FROM clause contains an outer join (columns may then be NULL even if declared NOT NULL).
+        private readonly Stack<bool> _outerJoins = new();
+
         /// <summary>
         /// Pushes the scope of a SELECT (built from its FROM clause). Must be paired with <see cref="Exit"/>.
         /// </summary>
@@ -25,6 +28,7 @@ namespace Cyqwel.Library.Schema
             if (resolver is not null)
             {
                 _scopes.Push(SelectScope.From(select.From, resolver));
+                _outerJoins.Push(HasOuterJoin(select.From));
             }
         }
 
@@ -36,6 +40,7 @@ namespace Cyqwel.Library.Schema
             if (resolver is not null)
             {
                 _scopes.Pop();
+                _outerJoins.Pop();
             }
         }
 
@@ -54,6 +59,25 @@ namespace Cyqwel.Library.Schema
             var resolved = _scopes.Peek().Resolve(column);
             return resolved is null ? SqlTypeFamily.Unknown : SqlTypeFamilies.Classify(resolved.Column.DataType);
         }
+
+        /// <summary>
+        /// True when the column is known to never be NULL in the innermost SELECT.
+        /// Always false when the FROM clause contains an outer join, since the column may then be NULL-extended.
+        /// </summary>
+        public bool IsNonNullable(ColumnExpression column)
+        {
+            if (resolver is null || _scopes.Count == 0 || _outerJoins.Peek())
+            {
+                return false;
+            }
+
+            var resolved = _scopes.Peek().Resolve(column);
+            return resolved is not null && resolver.IsNonNullable(resolved.Table, resolved.Column.Name);
+        }
+
+        private static bool HasOuterJoin(TableSource? source) => source is JoinTable join
+            && (join.Kind is JoinKind.Left or JoinKind.Right or JoinKind.Full or JoinKind.OuterApply
+                || HasOuterJoin(join.Left) || HasOuterJoin(join.Right));
 
         /// <summary>
         /// Matches a comparison (=, &lt;&gt;, &gt;, &gt;=, &lt;, &lt;=) between a column and a literal, in any order.

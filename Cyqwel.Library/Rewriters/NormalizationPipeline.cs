@@ -39,6 +39,7 @@ namespace Cyqwel.Library.Rewriters
         {
             return new([
             // 1. Case and aliases
+            new RemoveSchemaPrefixRewriter(schema),
             new LowercaseIdentifiersRewriter(schema),
             new RemoveTableAliasRewriter(schema),
             // I chose QualifyColumnsRewriter over UnqualifyColumnsRewriter,
@@ -48,19 +49,28 @@ namespace Cyqwel.Library.Rewriters
             new RemoveAliasInSelectItemRewriter(),
             // 2. Literals and functions
             new NormalizeLiteralTypesRewriter(schema),
+            new NormalizeNumericLiteralRewriter(),
+            new NormalizeDateLiteralRewriter(schema),
             // Lowercasing string literals is optional, disable it if string case matters to you
             .. (normalizeStringQuotes ? new SqlRewriter[] { new NormalizeStringQuotesRewriter() } : []),
             new NormalizeFunctionsRewriter(),
+            new ConstantFoldingRewriter(schema),
             new NormalizeBooleanLiteralsRewriter(schema),
             // 3. Expressions
             new NormalizeNotRewriter(),
+            new NormalizeIsNullRewriter(schema),
             new BetweenToRangeRewriter(),
             new NormalizeComparisonDirectionRewriter(dialect),
             // 4. Flattening
             new FlattenAndOrRewriter(),
+            new OrToInRewriter(dialect),
+            new NormalizeInListRewriter(dialect),
             // 5. Operand sorting
             new SortCommutativeOperandsRewriter(dialect),
             // 6. Structure
+            new NormalizeOrderByRewriter(),
+            new NormalizeTopLimitRewriter(),
+            new OuterJoinNormalizationRewriter(schema),
             // Sorting the SELECT columns is optional, disable it if column order matters to you
             .. (sortProjections ? new SqlRewriter[] { new SortProjectionsRewriter(dialect, schema) } : []),
             new SortGroupByRewriter(dialect),
