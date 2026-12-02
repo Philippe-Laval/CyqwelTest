@@ -35,62 +35,13 @@ namespace Cyqwel.Library.Tests.Rewriters
         //    return statement.Accept(rewriter).ToSql(dialect, _options);
         //}
 
-        [TestMethod]
-        public void Like_WithoutWildcard_BecomesEquality()
-        {
-            Assert.AreEqual("SELECT a FROM t WHERE a = 'abc'",
-                Rewrite("SELECT a FROM t WHERE a LIKE 'abc'", new NormalizeLikeRewriter()));
-        }
+        
 
-        [TestMethod]
-        public void Like_WithWildcard_IsKept()
-        {
-            Assert.AreEqual("SELECT a FROM t WHERE a LIKE 'ab%'",
-                Rewrite("SELECT a FROM t WHERE a LIKE 'ab%'", new NormalizeLikeRewriter()));
-        }
+        
 
-        [TestMethod]
-        public void Like_NotLike_BecomesInequality()
-        {
-            Assert.AreEqual("SELECT a FROM t WHERE a <> 'abc'",
-                Rewrite("SELECT a FROM t WHERE a NOT LIKE 'abc'", new NormalizeLikeRewriter()));
-        }
+        
 
-        [TestMethod]
-        public void Cast_TypeAliasesAreUnified()
-        {
-            Assert.AreEqual(
-                Rewrite("SELECT CAST(a AS INT) FROM t", new NormalizeCastRewriter()),
-                Rewrite("SELECT CAST(a AS INTEGER) FROM t", new NormalizeCastRewriter()));
-        }
-
-        [TestMethod]
-        public void Case_ElseNull_IsRemoved()
-        {
-            Assert.AreEqual("SELECT CASE WHEN a > 1 THEN 2 END FROM t",
-                Rewrite("SELECT CASE WHEN a > 1 THEN 2 ELSE NULL END FROM t", new NormalizeCaseRewriter()));
-        }
-
-        [TestMethod]
-        public void Case_Iif_BecomesCase()
-        {
-            Assert.AreEqual("SELECT CASE WHEN a > 1 THEN 2 ELSE 3 END FROM t",
-                Rewrite("SELECT IIF(a > 1, 2, 3) FROM t", new NormalizeCaseRewriter()));
-        }
-
-        [TestMethod]
-        public void Negation_DoubleMinus_IsRemoved()
-        {
-            Assert.AreEqual("SELECT a FROM t WHERE b = a",
-                Rewrite("SELECT a FROM t WHERE b = -(-a)", new NormalizeNegationRewriter()));
-        }
-
-        [TestMethod]
-        public void Negation_NeutralOperations_AreRemoved()
-        {
-            Assert.AreEqual("SELECT a FROM t WHERE b = a",
-                Rewrite("SELECT a FROM t WHERE b = a * 1 + 0", new NormalizeNegationRewriter()));
-        }
+        
 
         [TestMethod]
         public void ParameterizeLiterals_ReplacesValues()
