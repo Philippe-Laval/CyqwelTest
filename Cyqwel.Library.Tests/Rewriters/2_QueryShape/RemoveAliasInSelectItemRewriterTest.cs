@@ -7,21 +7,8 @@ using Microsoft.Extensions.Options;
 namespace Cyqwel.Library.Tests.Rewriters
 {
     [TestClass]
-    public sealed class RemoveAliasInSelectItemRewriterTest
+    public sealed class RemoveAliasInSelectItemRewriterTest : BaseRewriterTest
     {
-        private readonly SqlGenerationOptions _options;
-
-        public RemoveAliasInSelectItemRewriterTest()
-        {
-            _options = new SqlGenerationOptions
-            {
-                PrettyPrint = false,
-                UppercaseKeywords = true,
-                FunctionNameCase = FunctionNameCase.Upper
-            };
-        }
-
-
         [TestMethod]
         public void TestAccept()
         {

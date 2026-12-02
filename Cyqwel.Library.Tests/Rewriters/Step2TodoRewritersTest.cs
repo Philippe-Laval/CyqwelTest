@@ -11,38 +11,6 @@ namespace Cyqwel.Library.Tests.Rewriters
     [TestClass]
     public sealed class Step2TodoRewritersTest : BaseRewriterTest
     {
-        //private readonly SqlGenerationOptions _options = new()
-        //{
-        //    PrettyPrint = false,
-        //    UppercaseKeywords = true,
-        //    FunctionNameCase = FunctionNameCase.Upper
-        //};
-
-        //private static readonly SchemaResolver Resolver = new(new SqlSchemaCatalog(
-        //    new SqlTableSchema(
-        //        "users",
-        //        [
-        //            new("id", "integer", IsPrimaryKey: true),
-        //            new("name", "varchar", IsNullable: true),
-        //            new("age", "integer", IsNullable: false),
-        //        ],
-        //        PrimaryKey: ["id"])));
-
-        //private string Rewrite(string sql, SqlRewriter rewriter, SqlDialect? dialect = null)
-        //{
-        //    dialect ??= SqlDialects.Sqlite;
-        //    var statement = dialect.Parse(sql).Statements.First();
-        //    return statement.Accept(rewriter).ToSql(dialect, _options);
-        //}
-
-        
-
-        
-
-        
-
-        
-
         [TestMethod]
         public void ParameterizeLiterals_ReplacesValues()
         {
@@ -162,7 +130,7 @@ namespace Cyqwel.Library.Tests.Rewriters
         [TestMethod]
         public void Star_WithSchema_IsExpanded()
         {
-            Assert.AreEqual("SELECT id, name, age FROM users",
+            Assert.AreEqual("SELECT id, name, email, age, active, code FROM users",
                 Rewrite("SELECT * FROM users", new NormalizeStarRewriter(Resolver)));
         }
 

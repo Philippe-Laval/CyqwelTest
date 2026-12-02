@@ -26,7 +26,10 @@ namespace Cyqwel.Library.Tests.Rewriters
                 [
                     new("id", "integer", IsPrimaryKey: true),
                     new("name", "varchar", IsNullable: true),
+                    new("email", "varchar", IsUnique: true),
                     new("age", "integer", IsNullable: false),
+                    new("active", "boolean"),
+                    new("code", "varchar"),
                 ],
                 PrimaryKey: ["id"],
                 Schema: "dbo"),
@@ -35,6 +38,7 @@ namespace Cyqwel.Library.Tests.Rewriters
                 [
                     new("order_id", "integer", IsPrimaryKey: true),
                     new("user_id", "integer", IsNullable: false, References: new SqlColumnReference("users", "id")),
+                    new("total", "decimal"),
                     new("created", "date"),
                 ],
                 PrimaryKey: ["order_id"])));

@@ -9,12 +9,6 @@ namespace Cyqwel.Library.Tests.Rewriters
     [TestClass]
     public sealed class MoreNormalizationRewritersTest : BaseRewriterTest
     {
-        
-
-        
-
-        
-
         [TestMethod]
         public void RemoveRedundantDistinct_GroupBy()
         {

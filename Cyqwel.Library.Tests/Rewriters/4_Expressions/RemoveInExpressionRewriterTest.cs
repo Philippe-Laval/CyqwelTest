@@ -10,20 +10,8 @@ using System.Text;
 namespace Cyqwel.Library.Tests.Rewriters
 {
     [TestClass]
-    public sealed class RemoveInExpressionRewriterTest
+    public sealed class RemoveInExpressionRewriterTest : BaseRewriterTest
     {
-        private readonly SqlGenerationOptions _options;
-
-        public RemoveInExpressionRewriterTest()
-        {
-            _options = new SqlGenerationOptions
-            {
-                PrettyPrint = false,
-                UppercaseKeywords = true,
-                FunctionNameCase = FunctionNameCase.Upper
-            };
-        }
-
         // Sample ID: 21
         // DbId: concert_singer
         // Question Id: 20

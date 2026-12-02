@@ -39,5 +39,19 @@ namespace Cyqwel.Library.Tests.Rewriters
 
             Assert.AreEqual(s1, s2);
         }
+
+        [TestMethod]
+        public void Pipeline_WithSchema_QualifiesJoinColumns()
+        {
+            var document = SqlDialects.Sqlite.Parse("SELECT name, total FROM users JOIN orders ON users.id = orders.user_id");
+            var statement = document.Statements.First();
+            var normalized = NormalizationPipeline.Default(schema: Resolver).Normalize(statement);
+
+            var sql = normalized.ToSql(SqlDialects.Sqlite, _options);
+            StringAssert.Contains(sql, "users.name");
+            StringAssert.Contains(sql, "orders.total");
+        }
+
+
     }
 }
