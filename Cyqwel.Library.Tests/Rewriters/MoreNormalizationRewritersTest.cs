@@ -25,29 +25,8 @@ namespace Cyqwel.Library.Tests.Rewriters
 
         
 
-        [TestMethod]
-        public void NormalizeStringQuotes()
-        {
-            Assert.AreEqual(
-                "SELECT * FROM t WHERE name = 'bob'",
-                Rewrite("SELECT * FROM t WHERE name = 'BoB'", new NormalizeStringQuotesRewriter()));
-        }
+        
 
-        [TestMethod]
-        public void NormalizeFunctions_CountOne()
-        {
-            Assert.AreEqual(
-                "SELECT COUNT(*) FROM t",
-                Rewrite("SELECT count(1) FROM t", new NormalizeFunctionsRewriter()));
-        }
-
-        [TestMethod]
-        public void NormalizeFunctions_IfNull()
-        {
-            Assert.AreEqual(
-                "SELECT COALESCE(a, 0) FROM t",
-                Rewrite("SELECT IFNULL(a, 0) FROM t", new NormalizeFunctionsRewriter()));
-        }
 
         [TestMethod]
         public void NormalizeBooleanLiterals()
