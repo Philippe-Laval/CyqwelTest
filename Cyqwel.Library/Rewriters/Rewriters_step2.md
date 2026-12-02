@@ -60,37 +60,27 @@ Idées complémentaires à `Rewriters.md` pour normaliser des requêtes SQL et f
 | `ConstantFoldingRewriter` | Évalue l'arithmétique et les comparaisons constantes, simplifie `AND TRUE` et `OR FALSE`, retire `WHERE TRUE`. | `col = col` devient vrai si la colonne est NOT NULL. |
 | `OuterJoinNormalizationRewriter` | `RIGHT JOIN` devient `LEFT JOIN` par échange des tables. | `LEFT JOIN` devient `INNER JOIN` si la clé étrangère est NOT NULL et que la colonne parente est unique. |
 
-## TODO
+| Rewriter | Effet | Usage du schéma |
+|---|---|---|
+| `NormalizeLikeRewriter` | `LIKE 'abc'` sans joker devient `= 'abc'`, `NOT LIKE` devient `<>`. | Aucun |
+| `NormalizeCastRewriter` | `CONVERT(type, x)` devient `CAST(x AS type)`, les alias de types sont unifiés (`INTEGER`, `INT4` deviennent `INT`). | Aucun |
+| `NormalizeCaseRewriter` | `ELSE NULL` est supprimé, `IIF(c, a, b)` devient `CASE WHEN c THEN a ELSE b END`. | Aucun |
+| `NormalizeNegationRewriter` | `-(-x)`, `x * 1`, `x / 1`, `x + 0`, `x - 0` deviennent `x`. | Aucun |
+| `ParameterizeLiteralsRewriter` | Remplace tous les littéraux (sauf `NULL`) par `?`. | Aucun |
+| `NormalizeIdentifierQuotingRewriter` | Retire les guillemets des identifiants simples non réservés. | Aucun |
+| `NormalizeSetOperationsRewriter` | Trie les branches de `UNION` / `INTERSECT`. `EXCEPT` n'est pas réordonné. | Aucun |
+| `SortJoinsRewriter` | Ordonne les deux tables d'un `INNER JOIN` simple. Ignoré avec une projection `*`. | Aucun |
+| `NormalizeGroupByOrdinalRewriter` | `GROUP BY 1` devient l'expression projetée (sauf agrégat). | Aucun |
+| `HavingToWhereRewriter` | Déplace dans `WHERE` les conditions de `HAVING` sans agrégat ni alias de projection. | Aucun |
+| `NormalizeExistsRewriter` | Remplace la projection d'un `EXISTS` par `1` (sauf agrégat). | Aucun |
+| `RemoveTrailingSemicolonAndCommentsRewriter` | Supprime les hints de table et de jointure. Le `;` final et les commentaires sont déjà ignorés par le parseur. | Aucun |
+| `CteInliningRewriter` | Remplace par une sous-requête une CTE utilisée une seule fois (hors récursive, avec colonnes ou matérialisation). | Aucun |
+| `DerivedTableFlatteningRewriter` | `SELECT * FROM (SELECT ...) x` sans autre clause devient la sous-requête. | Aucun |
+| `NormalizeStarRewriter` | Développe `*` et `t.*` en liste de colonnes, `COUNT(col)` devient `COUNT(*)` si `col` est NOT NULL. | Requis : sans schéma, aucun changement. |
+| `RemoveRedundantGroupByRewriter` | Retire du `GROUP BY` les colonnes égales à un littéral dans `WHERE`. | Avec schéma, retire aussi les colonnes déterminées par une clé primaire ou unique. |
+| `FixedPointRewriter` | Réapplique une séquence de rewriters jusqu'à stabilité du SQL généré. | Aucun |
+| `NormalizationLevels` | Pipelines `Syntactic`, `Semantic`, `Structural` et `CanonicalHash` (SHA-256 du SQL normalisé). | Optionnel, transmis aux rewriters concernés. |
 
-Rewriters non implémentés :
-
-### Expressions
-- [ ] `NormalizeLikeRewriter`
-- [ ] `NormalizeCastRewriter`
-- [ ] `NormalizeCaseRewriter`
-- [ ] `NormalizeNegationRewriter`
-
-### Littéraux
-- [ ] `ParameterizeLiteralsRewriter`
-- [ ] `NormalizeIdentifierQuotingRewriter`
-
-### Structure
-- [ ] `NormalizeSetOperationsRewriter`
-- [ ] `SortJoinsRewriter`
-- [ ] `CteInliningRewriter`
-- [ ] `DerivedTableFlatteningRewriter`
-- [ ] `NormalizeStarRewriter`
-- [ ] `NormalizeGroupByOrdinalRewriter`
-- [ ] `RemoveRedundantGroupByRewriter`
-- [ ] `HavingToWhereRewriter`
-- [ ] `NormalizeExistsRewriter`
-- [ ] `RemoveTrailingSemicolonAndCommentsRewriter`
-
-### Pipeline et comparaison
-- [ ] `FixedPointRewriter`
-- [ ] Niveaux de normalisation (`Syntactic`, `Semantic`, `Structural`)
-- [ ] Hash canonique de l'AST
-
-### Écarts sur les rewriters implémentés
-- [ ] `NormalizeTopLimitRewriter` : gérer `FETCH FIRST n ROWS ONLY`.
-- [ ] `OuterJoinNormalizationRewriter` : gérer `LEFT OUTER JOIN` → `LEFT JOIN`.
+Notes :
+- `FETCH FIRST n ROWS ONLY` est déjà analysé comme un `LIMIT` par le parseur : `NormalizeTopLimitRewriter` n'a rien à convertir.
+- `LEFT OUTER JOIN` et `LEFT JOIN` produisent le même AST : `OuterJoinNormalizationRewriter` n'a rien à convertir.
