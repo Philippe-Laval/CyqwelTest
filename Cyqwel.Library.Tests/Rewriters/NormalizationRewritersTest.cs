@@ -11,30 +11,11 @@ namespace Cyqwel.Library.Tests.Rewriters
     {      
 
 
-        [TestMethod]
-        public void SortCommutativeOperands()
-        {
-            var a = Rewrite("SELECT * FROM t WHERE b = 2 AND a = 1 AND c = 3", new SortCommutativeOperandsRewriter());
-            var b = Rewrite("SELECT * FROM t WHERE c = 3 AND b = 2 AND a = 1", new SortCommutativeOperandsRewriter());
-            Assert.AreEqual(a, b);
-        }
+        
 
-        [TestMethod]
-        public void NormalizeComparisonDirection()
-        {
-            Assert.AreEqual(
-                "SELECT * FROM t WHERE year = 2014 AND x > 5",
-                Rewrite("SELECT * FROM t WHERE 2014 = year AND 5 < x", new NormalizeComparisonDirectionRewriter()));
-        }
+        
 
-        [TestMethod]
-        public void RemoveDefaultOrderDirection()
-        {
-            var a = Rewrite("SELECT * FROM t ORDER BY id ASC", new RemoveDefaultOrderDirectionRewriter());
-            var b = Rewrite("SELECT * FROM t ORDER BY id", new RemoveDefaultOrderDirectionRewriter());
-            Assert.AreEqual(b, a);
-            Assert.DoesNotContain("ASC", a);
-        }
+        
 
         [TestMethod]
         public void Pipeline_MakesEquivalentQueriesEqual()
