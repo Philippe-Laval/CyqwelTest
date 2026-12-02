@@ -5,6 +5,7 @@ using Cyqwel.Library.Rewriters;
 using Cyqwel.Library.Schema;
 using Cyqwel.Validation;
 using Cyqwel.Visitors;
+using System.Security.Cryptography;
 
 namespace Cyqwel.Library.Tests.Rewriters
 {
@@ -19,9 +20,24 @@ namespace Cyqwel.Library.Tests.Rewriters
             string Normalize(string sql) =>
                 pipeline.Normalize(SqlDialects.Sqlite.Parse(sql).Statements.First()).ToSql(SqlDialects.Sqlite, _options);
 
-            Assert.AreEqual(
-                Normalize("SELECT a FROM t WHERE a = 1 OR a = 2 ORDER BY 1"),
-                Normalize("SELECT a FROM t WHERE a IN (2, 1, 2) ORDER BY a"));
+            var s1 = Normalize("SELECT a FROM t WHERE a = 1 OR a = 2 ORDER BY 1");
+            var s2 = Normalize("SELECT a FROM t WHERE a IN (2, 1, 2) ORDER BY a");
+
+            Assert.AreEqual(s1, s2);
+        }
+
+        [TestMethod]
+        public void Pipeline_MakesEquivalentQueriesEqual()
+        {
+            var pipeline = NormalizationPipeline.Default();
+
+            var gold = SqlDialects.Sqlite.Parse("SELECT count(*) FROM Concert AS T1 WHERE 2014 = T1.Year AND T1.Name = 'x' ORDER BY T1.Name ASC").Statements.First();
+            var predicted = SqlDialects.Sqlite.Parse("SELECT COUNT(*) FROM concert WHERE concert.name = 'x' AND concert.year = 2014 ORDER BY concert.name").Statements.First();
+
+            var s1 = pipeline.Normalize(gold).ToSql(SqlDialects.Sqlite, _options);
+            var s2 = pipeline.Normalize(predicted).ToSql(SqlDialects.Sqlite, _options);
+
+            Assert.AreEqual(s1, s2);
         }
     }
 }
