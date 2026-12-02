@@ -10,6 +10,9 @@ namespace Cyqwel.Library.Schema
     {
         private static readonly StringComparer Comparer = StringComparer.OrdinalIgnoreCase;
 
+        /// <summary>
+        /// The wrapped schema catalog.
+        /// </summary>
         public SqlSchemaCatalog Catalog { get; } = catalog ?? throw new ArgumentNullException(nameof(catalog));
 
         /// <summary>
@@ -41,6 +44,9 @@ namespace Cyqwel.Library.Schema
             return aliasMatch;
         }
 
+        /// <summary>
+        /// Finds a column of a table by name (case-insensitive). Returns null when the column does not exist.
+        /// </summary>
         public SqlColumnSchema? FindColumn(SqlTableSchema table, string name)
         {
             ArgumentNullException.ThrowIfNull(table);
@@ -125,6 +131,10 @@ namespace Cyqwel.Library.Schema
             return false;
         }
 
+        /// <summary>
+        /// Returns the type family (integer, string, date...) of a column,
+        /// or <see cref="SqlTypeFamily.Unknown"/> when the column does not exist.
+        /// </summary>
         public SqlTypeFamily GetTypeFamily(SqlTableSchema table, string column)
         {
             var schemaColumn = FindColumn(table, column);
@@ -195,6 +205,10 @@ namespace Cyqwel.Library.Schema
             return owner;
         }
 
+        /// <summary>
+        /// True when a foreign key reference (table name and optional schema) designates the target table,
+        /// by name or by alias.
+        /// </summary>
         private static bool Targets(string tableName, string? schema, SqlTableSchema target)
         {
             if (schema is not null && !Comparer.Equals(target.Schema, schema))

@@ -1,5 +1,6 @@
 using Cyqwel.Ast;
 using Cyqwel.Dialects;
+using Cyqwel.Library.Schema;
 using Cyqwel.Visitors;
 
 namespace Cyqwel.Library.Rewriters
@@ -27,12 +28,14 @@ namespace Cyqwel.Library.Rewriters
         /// <param name="normalizeStringQuotes">When <see langword="true"/> (default), string literals are lowercased with <see cref="NormalizeStringQuotesRewriter"/>.</param>
         /// <param name="sortProjections">When <see langword="true"/> (default), the SELECT columns are sorted with <see cref="SortProjectionsRewriter"/>.</param>
         /// <param name="dialect">Dialect used by the rewriters that generate SQL sort keys (SQLite when null).</param>
+        /// <param name="schema">Optional schema resolver. When provided, the schema-aware rewriters use it (see SchemaUsage.md).</param>
         /// <returns>A <see cref="NormalizationPipeline"/> configured to lowercase identifiers, remove table and select-item
         /// aliases, remove default order directions, normalize comparison direction, and sort commutative operands.</returns>
         public static NormalizationPipeline Default(bool qualifyColumns = true,
             bool normalizeStringQuotes = true,
             bool sortProjections = true,
-            SqlDialect? dialect = null)
+            SqlDialect? dialect = null,
+            SchemaResolver? schema = null)
         {
             return new([
             // 1. Case and aliases
@@ -41,14 +44,14 @@ namespace Cyqwel.Library.Rewriters
             // I chose QualifyColumnsRewriter over UnqualifyColumnsRewriter,
             // since the document asks to select only one of them.
             // If you'd rather remove the table prefixes, just swap the two
-            .. (qualifyColumns ? new SqlRewriter[] { new QualifyColumnsRewriter() } : new SqlRewriter[] { new UnqualifyColumnsRewriter() }),
+            .. (qualifyColumns ? new SqlRewriter[] { new QualifyColumnsRewriter(schema) } : new SqlRewriter[] { new UnqualifyColumnsRewriter() }),
             new RemoveAliasInSelectItemRewriter(),
             // 2. Literals and functions
-            new NormalizeLiteralTypesRewriter(),
+            new NormalizeLiteralTypesRewriter(schema),
             // Lowercasing string literals is optional, disable it if string case matters to you
             .. (normalizeStringQuotes ? new SqlRewriter[] { new NormalizeStringQuotesRewriter() } : []),
             new NormalizeFunctionsRewriter(),
-            new NormalizeBooleanLiteralsRewriter(),
+            new NormalizeBooleanLiteralsRewriter(schema),
             // 3. Expressions
             new NormalizeNotRewriter(),
             new BetweenToRangeRewriter(),
@@ -62,7 +65,7 @@ namespace Cyqwel.Library.Rewriters
             .. (sortProjections ? new SqlRewriter[] { new SortProjectionsRewriter(dialect) } : []),
             new SortGroupByRewriter(dialect),
             new RemoveDefaultOrderDirectionRewriter(),
-            new RemoveRedundantDistinctRewriter(dialect),
+            new RemoveRedundantDistinctRewriter(dialect, schema),
             new NormalizeJoinRewriter(),
             new RemoveLimitOffsetZeroRewriter()]);
         }
