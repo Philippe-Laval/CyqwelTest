@@ -43,3 +43,19 @@ Idées complémentaires à `Rewriters.md` pour normaliser des requêtes SQL et f
 1. **Rapport gain/effort élevé** : `NormalizeInList`, `NormalizeIsNull`, `OrToIn`, `NormalizeTopLimit`, `NormalizeOrderByRewriter`, `RemoveSchemaPrefix`.
 2. **Pour les requêtes générées par LLM** : `NormalizeDateLiteral`, `NormalizeNumericLiteral`, `ConstantFolding`, `OuterJoinNormalization`.
 3. **À réserver au besoin** : `CteInlining`, `DerivedTableFlattening`, `NormalizeStar`, `RemoveRedundantGroupBy`, qui exigent soit le schéma, soit une analyse sémantique.
+
+
+## Rewriters implémentés
+
+| Rewriter | Effet | Usage du schéma |
+|---|---|---|
+| `NormalizeInListRewriter` | Trie et déduplique les `IN`. Une liste à une seule valeur devient `=` ou `<>`. | Aucun |
+| `OrToInRewriter` | `a=1 OR a=2` devient `a IN (1,2)`. | Aucun |
+| `NormalizeIsNullRewriter` | `= NULL` devient `IS NULL`, `NOT x IS NULL` devient `IS NOT NULL`. | Si la colonne est NOT NULL (hors jointure externe), le test devient constant. |
+| `NormalizeTopLimitRewriter` | `TOP n` devient `LIMIT n`. | Aucun |
+| `NormalizeOrderByRewriter` | `ORDER BY 1` est remplacé par l'expression projetée. L'`ORDER BY` inutile d'une sous-requête est supprimé. | Aucun |
+| `RemoveSchemaPrefixRewriter` | Supprime le préfixe de schéma des tables et des qualifieurs de colonnes. | Le préfixe n'est retiré que s'il est le schéma de la table dans le catalogue et qu'aucune autre table n'a le même nom. |
+| `NormalizeDateLiteralRewriter` | Uniformise les dates en `yyyy-MM-dd`. | Seules les colonnes de type date ou timestamp sont concernées. |
+| `NormalizeNumericLiteralRewriter` | `1.00` devient `1`, `1.50` devient `1.5`. | Aucun |
+| `ConstantFoldingRewriter` | Évalue l'arithmétique et les comparaisons constantes, simplifie `AND TRUE` et `OR FALSE`, retire `WHERE TRUE`. | `col = col` devient vrai si la colonne est NOT NULL. |
+| `OuterJoinNormalizationRewriter` | `RIGHT JOIN` devient `LEFT JOIN` par échange des tables. | `LEFT JOIN` devient `INNER JOIN` si la clé étrangère est NOT NULL et que la colonne parente est unique. |
