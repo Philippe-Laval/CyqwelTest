@@ -1,9 +1,12 @@
-using System.Security.Cryptography;
-using System.Text;
 using Cyqwel.Ast;
 using Cyqwel.Dialects;
 using Cyqwel.Library.Schema;
 using Cyqwel.Visitors;
+using Parlot.Fluent;
+using System.Data.Common;
+using System.Security.Cryptography;
+using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Cyqwel.Library.Rewriters
 {
@@ -28,7 +31,11 @@ namespace Cyqwel.Library.Rewriters
     public static class NormalizationLevels
     {
         /// <summary>Creates the pipeline of the specified level.</summary>
-        public static NormalizationPipeline Create(NormalizationLevel level, SqlDialect? dialect = null, SchemaResolver? schema = null)
+        public static NormalizationPipeline Create(NormalizationLevel level,
+            bool qualifyColumns = true,
+            bool normalizeStringQuotes = false,
+            SqlDialect? dialect = null, 
+            SchemaResolver? schema = null)
         {
             var list = new List<SqlRewriter>();
             bool semantic = level >= NormalizationLevel.Semantic;
@@ -47,7 +54,14 @@ namespace Cyqwel.Library.Rewriters
                 list.Add(new DerivedTableFlatteningRewriter());
                 list.Add(new NormalizeStarRewriter(schema));
                 list.Add(new RemoveTableAliasRewriter(schema));
-                list.Add(new QualifyColumnsRewriter(schema));
+                if (qualifyColumns)
+                {
+                    list.Add(new QualifyColumnsRewriter(schema));
+                }
+                else
+                {
+                    list.Add(new UnqualifyColumnsRewriter());
+                }
                 list.Add(new RemoveAliasInSelectItemRewriter());
             }
 
@@ -59,7 +73,10 @@ namespace Cyqwel.Library.Rewriters
 
             list.Add(new NormalizeNumericLiteralRewriter());
             list.Add(new NormalizeDateLiteralRewriter(schema));
-            list.Add(new NormalizeStringQuotesRewriter());
+            if (normalizeStringQuotes)
+            {
+                list.Add(new NormalizeStringQuotesRewriter());
+            }   
             list.Add(new NormalizeFunctionsRewriter());
 
             if (semantic)
@@ -99,6 +116,7 @@ namespace Cyqwel.Library.Rewriters
 
             if (structural)
             {
+                // Sorting the SELECT columns is optional, disable it if column order matters to you          
                 list.Add(new SortProjectionsRewriter(dialect, schema));
             }
 
@@ -133,10 +151,14 @@ namespace Cyqwel.Library.Rewriters
         /// Normalizes the node at the specified level, then returns the SHA-256 (hexadecimal) of the generated SQL.
         /// Two equivalent queries have the same hash.
         /// </summary>
-        public static string CanonicalHash(SqlNode node, NormalizationLevel level = NormalizationLevel.Structural, SqlDialect? dialect = null, SchemaResolver? schema = null)
+        public static string CanonicalHash(SqlNode node, 
+            NormalizationLevel level = NormalizationLevel.Structural,
+            bool qualifyColumns = true,
+            bool normalizeStringQuotes = false,
+            SqlDialect? dialect = null, SchemaResolver? schema = null)
         {
             ArgumentNullException.ThrowIfNull(node);
-            var normalized = Create(level, dialect, schema).Normalize(node);
+            var normalized = Create(level, qualifyColumns, normalizeStringQuotes, dialect, schema).Normalize(node);
             var sql = new SqlKey(dialect).Of(normalized);
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sql)));
         }

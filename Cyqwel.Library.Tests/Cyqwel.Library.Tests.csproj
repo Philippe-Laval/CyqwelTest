@@ -12,13 +12,5 @@
     <ProjectReference Include="..\..\cyqwel\src\Cyqwel\Cyqwel.csproj" />
     <ProjectReference Include="..\Cyqwel.Library\Cyqwel.Library.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Rewriters\1_Identifiers\" />
-    <Folder Include="Rewriters\2_QueryShape\" />
-    <Folder Include="Rewriters\3_Literals\" />
-    <Folder Include="Rewriters\4_Expressions\" />
-    <Folder Include="Rewriters\5_Structure\" />
-  </ItemGroup>
 	
 </Project>

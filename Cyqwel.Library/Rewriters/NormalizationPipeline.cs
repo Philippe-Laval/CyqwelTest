@@ -32,8 +32,8 @@ namespace Cyqwel.Library.Rewriters
         /// <returns>A <see cref="NormalizationPipeline"/> configured to lowercase identifiers, remove table and select-item
         /// aliases, remove default order directions, normalize comparison direction, and sort commutative operands.</returns>
         public static NormalizationPipeline Default(bool qualifyColumns = true,
-            bool normalizeStringQuotes = true,
-            bool sortProjections = true,
+            bool normalizeStringQuotes = false,
+            bool sortProjections = false,
             SqlDialect? dialect = null,
             SchemaResolver? schema = null)
         {
