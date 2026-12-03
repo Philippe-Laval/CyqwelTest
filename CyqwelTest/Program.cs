@@ -23,8 +23,8 @@ internal class Program
 
 
         string sql1 = "SELECT AVG(Age) AS average_age, MIN(Age) AS minimum_age, MAX(Age) AS maximum_age FROM singer WHERE Country = 'France';";
-        string output1 = PrettyFormatter.FormatOnMultipleLines(sql1, SqlDialects.Sqlite);
-        string output2 = PrettyFormatter.FormatOnSingleLine(output1, SqlDialects.Sqlite);
+        string output1 = SqlPrettyFormatter.FormatOnMultipleLines(sql1, SqlDialects.Sqlite);
+        string output2 = SqlPrettyFormatter.FormatOnSingleLine(output1, SqlDialects.Sqlite);
         Console.WriteLine("Formatted SQL (Multiple Lines):");
         Console.WriteLine(output1);
         Console.WriteLine("Formatted SQL (Single Line):");

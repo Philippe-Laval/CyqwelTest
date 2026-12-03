@@ -77,7 +77,23 @@ namespace Cyqwel.Library.Rewriters
             new RemoveDefaultOrderDirectionRewriter(),
             new RemoveRedundantDistinctRewriter(dialect, schema),
             new NormalizeJoinRewriter(schema),
-            new RemoveLimitOffsetZeroRewriter()]);
+            new RemoveLimitOffsetZeroRewriter()
+            ]);
+        }
+
+        /// <summary>
+        /// The spider parser consider only "as" keyword in from part : select * from customer as T1" 
+        /// We have to remove the "as" keyword in the select part : "select name as n from customer"
+        /// </summary>
+        /// <returns></returns>
+        public static NormalizationPipeline ForSpiderParser()
+        {
+            // Configure the pipeline specifically for the Spider parser
+            return new([
+            new RemoveAliasInSelectItemRewriter(),
+            new RemoveInExpressionRewriter(),
+            new SpiderJoinRewriter()
+            ]);
         }
 
         /// <summary>

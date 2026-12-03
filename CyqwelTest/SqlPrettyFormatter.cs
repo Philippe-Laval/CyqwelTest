@@ -7,7 +7,7 @@ using System.Text;
 
 namespace CyqwelTest;
 
-public static class PrettyFormatter
+public static class SqlPrettyFormatter
 {
     public static string FormatOnMultipleLines(string sql,
         SqlDialect? sqlDialect = null,
